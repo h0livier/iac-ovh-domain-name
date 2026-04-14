@@ -19,7 +19,43 @@ The configuration:
 
 - Terraform installed
 - An OVH account with access to the target DNS zone
-- A valid OVH API service account whith minimum role in policy for the `ovh-eu` endpoint
+- A valid OVH API service account with minimum role in policy for the `ovh-eu` endpoint
+
+## Provider Configuration
+
+The module uses the [`ovh/ovh`](https://registry.terraform.io/providers/ovh/ovh/latest/docs) provider. Configure it in a `versions.tf` or `provider.tf` file:
+
+```hcl
+terraform {
+  required_providers {
+    ovh = {
+      source = "ovh/ovh"
+    }
+  }
+}
+
+provider "ovh" {
+  endpoint      = "ovh-eu"           # or "ovh-ca", "ovh-us" depending on your region
+  client_id     = var.ovh_client_id
+  client_secret = var.ovh_client_secret
+}
+```
+
+Credentials can be passed via variables or environment variables to avoid hardcoding secrets:
+
+| Environment variable      | Description                        |
+|---------------------------|------------------------------------|
+| `OVH_ENDPOINT`            | API endpoint (`ovh-eu`, `ovh-ca`…) |
+| `OVH_CLIENT_ID`           | OAuth2 application client ID       |
+| `OVH_CLIENT_SECRET`       | OAuth2 application client secret   |
+
+```bash
+export OVH_ENDPOINT="ovh-eu"
+export OVH_CLIENT_ID="<your-client-id>"
+export OVH_CLIENT_SECRET="<your-client-secret>"
+```
+
+Create an API service account in the [OVHcloud control panel](https://www.ovhcloud.com/en/identity-security/service-accounts/) and assign it at minimum read/write access to the `/domain/zone/*` API path.
 
 ## Example Configuration
 
